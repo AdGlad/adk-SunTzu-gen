@@ -1,4 +1,4 @@
-# AI Coding Assistant Instructions for adk-nietzsche-gen
+# AI Coding Assistant Instructions for adk-SunTzu-gen
 
 ## Project Overview
 This is a Google ADK (Agent Development Kit) application that generates non-fiction books using parallel AI agents. The system orchestrates a complex workflow: user provides a JSON spec → outline planning → parallel chapter generation → manuscript assembly → EPUB conversion via Cloud Run.
@@ -14,15 +14,15 @@ This is a Google ADK (Agent Development Kit) application that generates non-fict
 - Agents store outputs in shared `ctx.session.state` using `output_key` parameter
 - State keys follow patterns: `chapter_{n}_text`, `book_manuscript`, `front_matter`, `cover_prompts`
 - Access state in prompts using templated variables: `{{chapter_1_text}}`
-- Framework-first approach: Outline with Nietzsche quotes created first, then parallel chapter generation (up to 30 chapters)
+- Framework-first approach: Outline with Sun Tzu quotes created first, then parallel chapter generation (up to 30 chapters)
 - Book title from JSON (`book_title` field) takes precedence over generated titles
 
 ### GCS Integration
 - All file operations use `google.cloud.storage.Client()`
 - URIs: `gs://{bucket}/{path}`
 - Bucket from env: `BOOK_GEN_BUCKET`
-- Paths: `books/{safe_topic}-{session_timestamp}/chapters/`, `books/{safe_topic}-{session_timestamp}/manuscripts/`, `books/{safe_topic}-{session_timestamp}/epub/`
-- Directory naming: Uses book topic slug + session timestamp for easy location
+- Paths: `books/{safe_topic}/chapters/`, `books/run-{session_id}/manuscripts/`, `books/run-{session_id}/epub/`, `books/run-{session_id}/jobs/`
+- Directory naming: Chapters use safe_topic slug, jobs/epub use run-{session_id} for uniqueness
 
 ### EPUB Pipeline
 - Job JSON uploaded to GCS triggers Eventarc → Cloud Run worker
@@ -73,14 +73,15 @@ storage_client.bucket(bucket).blob(blob).upload_from_filename(local_path)
 - **Markdown**: Kindle-compatible with `<mbp:pagebreak />` between sections
 - **Language**: UK English throughout
 - **JSON Spec**: First user message contains book metadata (topic, book_title, book_subtitle, author, audience, etc.)
-- **Framework First**: Outline agent creates chapter framework using only Nietzsche quotes, then chapters are built based on this framework
+- **Framework First**: Outline agent creates chapter framework using only Sun Tzu quotes, then chapters are built based on this framework
 - **Book Title Enforcement**: The book_title from JSON takes precedence over generated titles
-- **Nietzsche Focus**: All aphorisms must be genuine Friedrich Nietzsche aphorisms with source book references; content must be crafted based on aphorism meanings
+- **Sun Tzu Focus**: All aphorisms must be genuine Sun Tzu aphorisms with source book references; content must be crafted based on aphorism meanings
 - **Chapter Forms**: Rotate through 16 narrative styles (anecdote-led, idea-first, case study, counterargument, braided narrative, second-person, decision-point reconstruction, post-mortem analysis, doctrine exposed, unsaid version, constraint-first framing, long-horizon consequence, mirror test, split-lens narrative, myth vs mechanism, counterfactual simulation)
 - **Word Counts**: Vary by chapter (1300-3000 words)
 - **Business Cases**: Each chapter includes one well-known true business case study
-- **Chapter Headings**: H1 format (# Chapter N: Title) with Nietzsche aphorism with source book, no subheadings, page break at end
-- **Nietzsche Quotes**: Each chapter must begin with a genuine Friedrich Nietzsche quote; content must directly relate to and expand upon the quote
+- **Chapter Headings**: H1 format (# Chapter N: Title) with Sun Tzu aphorism with source book, no subheadings, page break at end
+- **Chapter Titles**: Standalone and descriptive, do not prefix with book title (e.g., avoid "Book Title - Chapter Title")
+- **Sun Tzu Quotes**: Each chapter must begin with a genuine Sun Tzu quote; content must directly relate to and expand upon the quote
 - **Paragraphs**: 3-6 sentences with variation (mix short and longer paragraphs)
 - **Punctuation**: No semicolons except in correct English usage
 
